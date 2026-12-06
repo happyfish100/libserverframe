@@ -178,11 +178,10 @@ static int check_report_req_receipt(struct fast_task_info *task)
 
     if (receipt != NULL) {  //repush to queue
         struct fc_queue_info qinfo;
-        bool notify;
 
         qinfo.head = receipt;
         qinfo.tail = channel->waiting_resp_qinfo.tail;
-        fc_queue_push_queue_to_head_ex(&channel->queue, &qinfo, &notify);
+        fc_queue_push_queue_to_head_silence(&channel->queue, &qinfo);
 
         last->next = NULL;
         channel->waiting_resp_qinfo.tail = last;
@@ -311,9 +310,8 @@ static int deal_setup_channel_response(struct fast_task_info *task)
     PTHREAD_MUTEX_UNLOCK(&channel->lcp.lock);
 
     if (channel->waiting_resp_qinfo.head != NULL) {
-        bool notify;
-        fc_queue_push_queue_to_head_ex(&channel->queue,
-                &channel->waiting_resp_qinfo, &notify);
+        fc_queue_push_queue_to_head_silence(&channel->queue,
+                &channel->waiting_resp_qinfo);
         channel->waiting_resp_qinfo.head = NULL;
         channel->waiting_resp_qinfo.tail = NULL;
     }
